@@ -75,6 +75,15 @@ const getTawkHash = (email) => {
     return crypto.createHmac('sha256', process.env.TAWK_API_KEY).update(email).digest('hex');
 };
 
+// Escape special regex characters for safe case-insensitive email lookup
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const findSellerByEmail = async (email) => {
+    const normalized = String(email || '').trim();
+    if (!normalized) return null;
+    return Seller.findOne({ email: { $regex: `^${escapeRegex(normalized)}$`, $options: 'i' } });
+};
+
 // @desc    Auth user & get token
 // @route   POST /api/auth/login
 // @access  Public
@@ -88,7 +97,7 @@ const authUser = asyncHandler(async (req, res) => {
     }
 
     try {
-        const seller = await Seller.findOne({ email });
+        const seller = await findSellerByEmail(email);
 
         if (seller) {
             // Allow login even if frozen, we'll handle it on the frontend
@@ -151,7 +160,7 @@ const authUser = asyncHandler(async (req, res) => {
                         store_status: seller.store_status,
                         store_health_updated_at: seller.store_health_updated_at,
                         freeze: seller.freeze,
-                        diagnostics: await getSellerDiagnostics(seller),
+                        diagnostics,
                         store_diagnostics: seller.store_diagnostics,
                         spread_package: seller.spread_package,
                         tawkHash: getTawkHash(seller.email)
@@ -179,7 +188,7 @@ const authUser = asyncHandler(async (req, res) => {
 const verifyOtp = asyncHandler(async (req, res) => {
     const { email, otp } = req.body;
 
-    const seller = await Seller.findOne({ email });
+    const seller = await findSellerByEmail(email);
 
     if (!seller) {
         res.status(404);
@@ -267,7 +276,8 @@ const registerSeller = asyncHandler(async (req, res) => {
     req.regCodeRecord = regCode;
     // ────────────────────────────────────────────────────────────────────────
 
-    const sellerExists = await Seller.findOne({ email });
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const sellerExists = await findSellerByEmail(normalizedEmail);
     if (sellerExists) {
         res.status(400);
         throw new Error('User already exists');
@@ -299,7 +309,7 @@ const registerSeller = asyncHandler(async (req, res) => {
         const seller = await Seller.create({
             id: newId,
             name,
-            email,
+            email: normalizedEmail,
             mobile_number,
             password,
             plain_password: password,
@@ -316,7 +326,7 @@ const registerSeller = asyncHandler(async (req, res) => {
             // ── Mark the invite code as used IF it was provided ───────────
             if (req.regCodeRecord) {
                 req.regCodeRecord.isUsed = true;
-                req.regCodeRecord.usedBy = email;
+                req.regCodeRecord.usedBy = normalizedEmail;
                 req.regCodeRecord.usedAt = new Date();
                 await req.regCodeRecord.save();
             }
@@ -391,7 +401,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
 
     if (seller) {
         seller.name = req.body.name || seller.name;
-        seller.email = req.body.email || seller.email;
+        seller.email = req.body.email ? String(req.body.email).trim().toLowerCase() : seller.email;
         seller.mobile_number = req.body.mobile_number || seller.mobile_number;
         seller.shop_name = req.body.shop_name || seller.shop_name;
         // Add other fields as needed (phone, address, etc. if added to model)

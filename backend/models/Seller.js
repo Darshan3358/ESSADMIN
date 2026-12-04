@@ -14,6 +14,8 @@ const sellerSchema = mongoose.Schema({
         type: String,
         required: true,
         unique: true,
+        lowercase: true,
+        trim: true,
     },
     mobile_number: {
         type: String,
@@ -177,6 +179,7 @@ const sellerSchema = mongoose.Schema({
 
 // Match user entered password to hashed password in database
 sellerSchema.methods.matchPassword = async function (enteredPassword) {
+    if (!this.password || !enteredPassword) return false;
     return await bcrypt.compare(enteredPassword, this.password);
 };
 
