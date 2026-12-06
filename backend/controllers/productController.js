@@ -576,6 +576,10 @@ const serveProductImage = asyncHandler(async (req, res) => {
         throw new Error('Image not found');
     }
 
+    if (image.imageUrl && !image.imageData) {
+        return res.redirect(image.imageUrl);
+    }
+
     const buffer = Buffer.from(image.imageData, 'base64');
     res.set('Content-Type', image.contentType);
     res.send(buffer);

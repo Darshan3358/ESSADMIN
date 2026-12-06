@@ -37,6 +37,17 @@ const {
     deletePackagePlan,
     getSpreadPackagePurchases
 } = require('../controllers/adminController');
+const {
+    getStats: getCatalogGeneratorStats,
+    getDrafts: getCatalogGeneratorDrafts,
+    triggerScan: scanCatalogImages,
+    triggerAnalyze: analyzeCatalogImages,
+    triggerGroup: groupCatalogImages,
+    updateDraft: updateCatalogDraft,
+    bulkUpdateStatus: bulkUpdateCatalogStatus,
+    triggerImport: importCatalogDrafts,
+    exportPreview: exportCatalogPreview,
+} = require('../controllers/catalogGeneratorController');
 
 // All routes are protected by admin middleware
 router.use(protect, admin);
@@ -93,5 +104,16 @@ router.get('/package-plans', getAllPackagePlans);
 router.post('/package-plans', createPackagePlan);
 router.put('/package-plans/:id', updatePackagePlan);
 router.delete('/package-plans/:id', deletePackagePlan);
+
+// AI Bulk Catalog Generator
+router.get('/catalog-generator/stats', getCatalogGeneratorStats);
+router.get('/catalog-generator/drafts', getCatalogGeneratorDrafts);
+router.post('/catalog-generator/scan', scanCatalogImages);
+router.post('/catalog-generator/analyze', analyzeCatalogImages);
+router.post('/catalog-generator/group', groupCatalogImages);
+router.put('/catalog-generator/drafts/:id', updateCatalogDraft);
+router.post('/catalog-generator/bulk-status', bulkUpdateCatalogStatus);
+router.post('/catalog-generator/import', importCatalogDrafts);
+router.get('/catalog-generator/export', exportCatalogPreview);
 
 module.exports = router;

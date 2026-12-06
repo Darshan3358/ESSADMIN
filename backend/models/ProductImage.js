@@ -12,8 +12,12 @@ const productImageSchema = mongoose.Schema({
         unique: true
     },
     imageData: {
-        type: String, // Base64
-        required: true,
+        type: String, // Base64 (for legacy/local uploads)
+        required: false,
+    },
+    imageUrl: {
+        type: String, // Cloudinary or external URL
+        required: false,
     },
     contentType: {
         type: String,
