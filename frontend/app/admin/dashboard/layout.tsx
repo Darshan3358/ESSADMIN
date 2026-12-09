@@ -19,6 +19,7 @@ const navItems = [
     { label: 'Withdraw', icon: ArrowDownCircle, href: '/admin/dashboard/withdraw' },
     { label: 'Orders', icon: ShoppingCart, href: '/admin/dashboard/orders' },
     { label: 'Products', icon: Box, href: '/admin/dashboard/products' },
+    { label: 'Price Finder', icon: CreditCard, href: '/admin/dashboard/price-finder' },
     { label: 'Catalog Generator', icon: Sparkles, href: '/admin/dashboard/catalog-generator' },
     { label: 'Carousel Management', icon: LayoutDashboard, href: '/admin/dashboard/carousel' },
     { label: 'Support', icon: LifeBuoy, href: '/admin/dashboard/support' },

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, Trash2, Plus, Edit2, RefreshCw, X, Package, Store, ArrowLeft } from 'lucide-react';
+import { Search, Trash2, Plus, Edit2, RefreshCw, X, Package, Store, ArrowLeft, TrendingUp } from 'lucide-react';
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -291,6 +291,12 @@ function AdminProductsPage() {
                     )}
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
+                    <button onClick={() => router.push('/admin/dashboard/price-finder')} style={{
+                        padding: '9px 14px', background: 'rgba(16,185,129,0.12)',
+                        border: '1px solid rgba(16,185,129,0.3)', borderRadius: '10px',
+                        color: '#6ee7b7', fontWeight: '700', cursor: 'pointer',
+                        display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px'
+                    }}><TrendingUp size={15} /> Bulk Find Prices</button>
                     <button onClick={fetchProducts} style={{
                         background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)',
                         borderRadius: '10px', color: 'rgba(255,255,255,0.6)', padding: '9px 12px', cursor: 'pointer', display: 'flex'
@@ -431,6 +437,17 @@ function AdminProductsPage() {
                                     </div>
                                 </div>
                                 <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button
+                                        onClick={() => router.push(`/admin/dashboard/price-finder?search=${encodeURIComponent(p.name)}`)}
+                                        data-tooltip="Find Market Price"
+                                        title="Find Market Price"
+                                        style={{
+                                            flex: 1, padding: '8px', background: 'rgba(16,185,129,0.12)',
+                                            border: '1px solid rgba(16,185,129,0.3)', borderRadius: '8px',
+                                            color: '#6ee7b7', cursor: 'pointer', display: 'flex',
+                                            alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    ><TrendingUp size={16} /></button>
                                     <button
                                         onClick={() => openEdit(p)}
                                         data-tooltip="Edit Product"

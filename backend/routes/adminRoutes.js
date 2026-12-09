@@ -48,6 +48,15 @@ const {
     triggerImport: importCatalogDrafts,
     exportPreview: exportCatalogPreview,
 } = require('../controllers/catalogGeneratorController');
+const {
+    getSettings: getPriceFinderSettings,
+    saveSettings: savePriceFinderSettings,
+    listProductsForPricing,
+    researchSingleProduct,
+    saveSupplierCost,
+    approvePrice,
+    bulkResearch,
+} = require('../controllers/priceFinderController');
 
 // All routes are protected by admin middleware
 router.use(protect, admin);
@@ -115,5 +124,14 @@ router.put('/catalog-generator/drafts/:id', updateCatalogDraft);
 router.post('/catalog-generator/bulk-status', bulkUpdateCatalogStatus);
 router.post('/catalog-generator/import', importCatalogDrafts);
 router.get('/catalog-generator/export', exportCatalogPreview);
+
+// AI Product Price Finder (USA eBay Browse API + Supplier Cost & Margin)
+router.get('/price-finder/settings', getPriceFinderSettings);
+router.put('/price-finder/settings', savePriceFinderSettings);
+router.get('/price-finder/products', listProductsForPricing);
+router.post('/price-finder/products/:id/research', researchSingleProduct);
+router.put('/price-finder/products/:id/supplier-cost', saveSupplierCost);
+router.post('/price-finder/products/:id/approve', approvePrice);
+router.post('/price-finder/bulk-research', bulkResearch);
 
 module.exports = router;
